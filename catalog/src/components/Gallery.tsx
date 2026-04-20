@@ -13,6 +13,7 @@ interface GalleryProps {
 export default function Gallery({ artworks }: GalleryProps) {
   const [category, setCategory] = useState<Category>("All");
   const [search, setSearch] = useState("");
+  const [availableOnly, setAvailableOnly] = useState(false);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { All: artworks.length };
@@ -29,6 +30,10 @@ export default function Gallery({ artworks }: GalleryProps) {
       result = result.filter((a) => a.category === category);
     }
 
+    if (availableOnly) {
+      result = result.filter((a) => a.availability);
+    }
+
     if (search.trim()) {
       const q = search.toLowerCase().trim();
       result = result.filter(
@@ -42,18 +47,31 @@ export default function Gallery({ artworks }: GalleryProps) {
     }
 
     return result;
-  }, [artworks, category, search]);
+  }, [artworks, category, search, availableOnly]);
 
   return (
     <div>
       {/* Controls */}
       <div className="space-y-4 mb-10">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <CategoryFilter
-            selected={category}
-            onSelect={setCategory}
-            counts={counts}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <CategoryFilter
+              selected={category}
+              onSelect={setCategory}
+              counts={counts}
+            />
+            <button
+              onClick={() => setAvailableOnly((v) => !v)}
+              className={`
+                px-4 py-2 text-xs tracking-widest uppercase border transition-all
+                ${availableOnly
+                  ? "bg-green-700 text-white border-green-700"
+                  : "bg-white text-green-700 border-green-300 hover:border-green-500"}
+              `}
+            >
+              Available
+            </button>
+          </div>
           <div className="w-full sm:w-72">
             <SearchBar value={search} onChange={setSearch} />
           </div>

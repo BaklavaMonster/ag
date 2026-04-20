@@ -128,6 +128,22 @@ export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
               </p>
               <p className="text-sm text-neutral-700">AG-{artwork.id}</p>
             </div>
+
+            <div>
+              <p className="text-[10px] tracking-widest uppercase text-neutral-400 mb-1">
+                Location
+              </p>
+              <p className="text-sm text-neutral-700">{artwork.location}</p>
+            </div>
+
+            <div>
+              <p className="text-[10px] tracking-widest uppercase text-neutral-400 mb-1">
+                Availability
+              </p>
+              <p className={`text-sm font-medium ${artwork.availability ? "text-green-700" : "text-neutral-400"}`}>
+                {artwork.availability ? "Available" : "Not available"}
+              </p>
+            </div>
           </div>
 
           {artwork.description && (

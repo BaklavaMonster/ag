@@ -8,6 +8,8 @@ export interface Artwork {
   images: string[];
   year?: string;
   tags: string[];
+  location: string;
+  availability: boolean;
 }
 
 export type Category = "Fiber Art" | "Religious" | "Abstract" | "Sculpture" | "Mixed Media" | "Drawing" | "All";

@@ -45,6 +45,18 @@ export default function ArtworkCard({ artwork }: ArtworkCardProps) {
         {artwork.dimensions && (
           <p className="text-xs text-neutral-300">{artwork.dimensions}</p>
         )}
+        {artwork.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1 mt-1">
+            {artwork.tags.map((tag) => (
+              <span
+                key={tag}
+                className="px-1.5 py-0.5 text-[9px] tracking-wide uppercase border bg-neutral-50 text-neutral-400 border-neutral-100"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </Link>
   );
