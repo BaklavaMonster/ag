@@ -79,7 +79,7 @@ spec:
       volumes:
         - name: checkout
           hostPath:
-            path: /opt/andie-grande/catalog
+            path: /opt/ag/catalog
             type: Directory
 ---
 apiVersion: v1
