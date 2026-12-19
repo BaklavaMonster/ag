@@ -6,6 +6,7 @@ export interface Artwork {
   medium: string;
   description: string;
   images: string[];
+  largeImages: string[];
   year?: string;
   tags: string[];
   location: string;

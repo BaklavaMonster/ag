@@ -1,4 +1,67 @@
+import { Fragment } from "react";
+import { getAboutMarkdown } from "../../lib/data";
+
+export const dynamic = "force-dynamic";
+
+// Supports **bold** and *italic* only.
+function Inline({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).map((part, i) => {
+        if (part.startsWith("**")) {
+          return (
+            <strong key={i} className="text-neutral-800 font-medium">
+              {part.slice(2, -2)}
+            </strong>
+          );
+        }
+        if (part.startsWith("*")) return <em key={i}>{part.slice(1, -1)}</em>;
+        return <Fragment key={i}>{part}</Fragment>;
+      })}
+    </>
+  );
+}
+
+type Block =
+  | { type: "h"; text: string }
+  | { type: "ul"; items: string[] }
+  | { type: "p"; text: string };
+
+function parseBlocks(md: string): Block[] {
+  const blocks: Block[] = [];
+  let para: string[] = [];
+  const flush = () => {
+    if (para.length) blocks.push({ type: "p", text: para.join(" ") });
+    para = [];
+  };
+
+  for (const raw of md.split(/\r?\n/)) {
+    const line = raw.trim();
+    const last = blocks[blocks.length - 1];
+    if (!line) {
+      flush();
+    } else if (/^#{1,6}\s/.test(line)) {
+      flush();
+      blocks.push({ type: "h", text: line.replace(/^#+\s*/, "") });
+    } else if (/^[-*]\s/.test(line)) {
+      flush();
+      const item = line.replace(/^[-*]\s+/, "");
+      if (last?.type === "ul") last.items.push(item);
+      else blocks.push({ type: "ul", items: [item] });
+    } else {
+      para.push(line);
+    }
+  }
+  flush();
+  return blocks;
+}
+
 export default function AboutPage() {
+  const blocks = parseBlocks(getAboutMarkdown());
+  const firstHeading = blocks.findIndex((b) => b.type === "h");
+  const intro = firstHeading === -1 ? blocks : blocks.slice(0, firstHeading);
+  const rest = firstHeading === -1 ? [] : blocks.slice(firstHeading);
+
   return (
     <div className="max-w-3xl mx-auto px-6 py-16">
       <h2 className="text-3xl font-light tracking-tight text-neutral-800 mb-8">
@@ -6,66 +69,47 @@ export default function AboutPage() {
       </h2>
 
       <div className="space-y-6 text-sm text-neutral-600 leading-relaxed">
-        <p>
-          <strong className="text-neutral-800 font-medium">Andie Grande</strong>{" "}
-          (1953–2024) was a Franco-American artist whose work spans fiber art,
-          painting, mixed media, and sculpture. Based in Paris, she developed a
-          distinctive practice centered on the transformation of humble,
-          everyday materials into works of contemplative beauty.
-        </p>
-
-        <p>
-          Her fiber art — assemblages woven from sisal twine, burlap, extruded
-          plastic netting, and recycled packaging materials — occupies a unique
-          position at the intersection of textile art, environmental practice,
-          and spiritual expression. Through patient processes of weaving,
-          heating, and layering, Grande elevated discarded materials into richly
-          textured compositions that evoke organic landscapes, coral formations,
-          and the quiet rhythms of natural growth.
-        </p>
-
-        <p>
-          Grande&apos;s religious paintings, created for the Église Saint-Laurent
-          in Paris&apos;s 10th arrondissement, form a remarkable cycle of works
-          exploring the liturgical calendar — from Advent to Pentecost, from the
-          Nativity to the Resurrection. These canvases translate sacred themes
-          into bold, contemporary visual language while maintaining a
-          contemplative stillness.
-        </p>
-
-        <p>
-          Her abstract paintings and mixed-media compositions reveal a restless
-          formal intelligence, moving between gestural expression and structured
-          geometry, always guided by an intuitive sense of color and material
-          presence.
-        </p>
-
-        <p>
-          This digital catalog presents a comprehensive survey of Grande&apos;s
-          work, drawn from her estate. It encompasses fiber art, religious and
-          abstract paintings, mixed-media works, sculpture, and works on paper.
-        </p>
+        {intro.map((b, i) =>
+          b.type === "p" ? (
+            <p key={i}>
+              <Inline text={b.text} />
+            </p>
+          ) : null
+        )}
       </div>
 
-      <div className="mt-12 pt-8 border-t border-neutral-100">
-        <h3 className="text-xs tracking-widest uppercase text-neutral-400 mb-4">
-          Selected Exhibitions & Publications
-        </h3>
-        <ul className="space-y-2 text-sm text-neutral-600">
-          <li>The Fibery Gallery, <em>Déconfinement</em>, Paris, 2021</li>
-          <li>
-            <em>Andie Grande: The Celebration of Matter</em>, Artemorbida
-            Textile Magazine, April 2021
-          </li>
-          <li>
-            <em>Threadwork: Women Redefining Fabric Art</em>, Interior Design,
-            September 2023
-          </li>
-          <li>
-            <em>Andie Grande</em>, Exhibition Catalog, 2020
-          </li>
-        </ul>
-      </div>
+      {rest.length > 0 && (
+        <div className="mt-12 pt-8 border-t border-neutral-100">
+          {rest.map((b, i) => {
+            if (b.type === "h") {
+              return (
+                <h3
+                  key={i}
+                  className="text-xs tracking-widest uppercase text-neutral-400 mb-4"
+                >
+                  {b.text}
+                </h3>
+              );
+            }
+            if (b.type === "ul") {
+              return (
+                <ul key={i} className="space-y-2 text-sm text-neutral-600 mb-6">
+                  {b.items.map((item, j) => (
+                    <li key={j}>
+                      <Inline text={item} />
+                    </li>
+                  ))}
+                </ul>
+              );
+            }
+            return (
+              <p key={i} className="text-sm text-neutral-600 leading-relaxed mb-4">
+                <Inline text={b.text} />
+              </p>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

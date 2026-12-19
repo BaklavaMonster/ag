@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getArtwork, getArtworks } from "../../../lib/data";
+import { getArtwork } from "../../../lib/data";
 import ArtworkDetail from "../../../components/ArtworkDetail";
 import type { Metadata } from "next";
 
@@ -7,10 +7,7 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
-export async function generateStaticParams() {
-  const artworks = getArtworks();
-  return artworks.map((a) => ({ id: a.id }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Artwork } from "../lib/types";
 import ShareButton from "./ShareButton";
+import Lightbox from "./Lightbox";
 
 interface ArtworkDetailProps {
   artwork: Artwork;
@@ -12,6 +13,7 @@ interface ArtworkDetailProps {
 
 export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
   const [selectedImage, setSelectedImage] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const hasImages = artwork.images.length > 0;
 
   return (
@@ -33,14 +35,21 @@ export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
           {/* Main image */}
           <div className="aspect-[4/3] bg-neutral-50 relative overflow-hidden">
             {hasImages ? (
-              <Image
-                src={artwork.images[selectedImage]}
-                alt={artwork.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 66vw"
-                className="object-contain"
-                priority
-              />
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label="View large image"
+                className="absolute inset-0 w-full h-full cursor-zoom-in"
+              >
+                <Image
+                  src={artwork.images[selectedImage]}
+                  alt={artwork.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-contain"
+                  priority
+                />
+              </button>
             ) : (
               <div className="w-full h-full flex items-center justify-center text-neutral-300">
                 <svg className="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -181,6 +190,16 @@ export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
           </div>
         </div>
       </div>
+
+      {lightboxOpen && hasImages && (
+        <Lightbox
+          images={artwork.largeImages}
+          index={selectedImage}
+          alt={artwork.title}
+          onIndexChange={setSelectedImage}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </div>
   );
 }

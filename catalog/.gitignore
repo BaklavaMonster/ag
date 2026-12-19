@@ -13,8 +13,8 @@
 # testing
 /coverage
 
-# pictures
-/public/pictures
+# pictures (data/cards and data/about.md stay tracked)
+/data/pictures
 
 # next.js
 /.next/

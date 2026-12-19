@@ -1,6 +1,8 @@
 import { getArtworks } from "../lib/data";
 import Gallery from "../components/Gallery";
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   const artworks = getArtworks();
 

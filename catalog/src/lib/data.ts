@@ -11,6 +11,19 @@ const VALID_CATEGORIES: Category[] = [
   "Drawing",
 ];
 
+// Holds about.md, cards/ and pictures/{small,large}; mount a volume here in Kubernetes.
+export function getDataDir(): string {
+  return (
+    process.env.DATA_DIR ||
+    path.join(/* turbopackIgnore: true */ process.cwd(), "data")
+  );
+}
+
+export function getAboutMarkdown(): string {
+  const file = path.join(getDataDir(), "about.md");
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf-8") : "";
+}
+
 function parseCardFile(filePath: string): Artwork | null {
   const raw = fs.readFileSync(filePath, "utf-8");
 
@@ -45,11 +58,12 @@ function parseCardFile(filePath: string): Artwork | null {
     : [];
 
   const imagesRaw = getSection("Images");
-  const images = imagesRaw
+  const imageFiles = imagesRaw
     .split("\n")
     .map((line) => line.replace(/^-\s*/, "").trim())
-    .filter((f) => f && f !== "(none)")
-    .map((f) => `/pictures/${encodeURIComponent(f)}`);
+    .filter((f) => f && f !== "(none)");
+  const images = imageFiles.map((f) => `/pictures/small/${f}`);
+  const largeImages = imageFiles.map((f) => `/pictures/large/${f}`);
 
   const location = getSection("Location") || "(unspecified)";
   const availabilityRaw = getSection("Availability").toLowerCase();
@@ -67,6 +81,7 @@ function parseCardFile(filePath: string): Artwork | null {
     medium,
     description,
     images,
+    largeImages,
     year,
     tags,
     location,
@@ -79,7 +94,7 @@ let cachedArtworks: Artwork[] | null = null;
 export function getArtworks(): Artwork[] {
   if (cachedArtworks) return cachedArtworks;
 
-  const cardsDir = path.join(process.cwd(), "src", "data", "cards");
+  const cardsDir = path.join(getDataDir(), "cards");
   if (!fs.existsSync(cardsDir)) return [];
 
   const files = fs.readdirSync(cardsDir).filter((f) => f.endsWith(".md"));
