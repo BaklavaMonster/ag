@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: andie-catalog
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: andie-catalog
+  template:
+    metadata:
+      labels:
+        app: andie-catalog
+    spec:
+      # Label only the k3s node that has the checkout at the hostPath below.
+      nodeSelector:
+        andie-catalog-storage: "true"
+      containers:
+        - name: andie-catalog
+          image: node:22-bookworm-slim
+          imagePullPolicy: IfNotPresent
+          workingDir: /workspace/catalog
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - npm ci && npm run build && npm start
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: HOSTNAME
+              value: 0.0.0.0
+            - name: PORT
+              value: "3000"
+            - name: DATA_DIR
+              value: /workspace/catalog/data
+          ports:
+            - name: http
+              containerPort: 3000
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          startupProbe:
+            httpGet:
+              path: /api/catalog
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/catalog
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/catalog
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: checkout
+              mountPath: /workspace/catalog
+      volumes:
+        - name: checkout
+          hostPath:
+            path: /opt/andie-grande/catalog
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: andie-catalog
+spec:
+  type: NodePort
+  selector:
+    app: andie-catalog
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30030

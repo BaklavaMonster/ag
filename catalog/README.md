@@ -35,6 +35,71 @@ To use a different port:
 npm start -- -p 8080
 ```
 
+## Deploy to k3s from a node-local checkout
+
+This option runs the official Node.js image directly; it does not build an
+application image. The pod mounts the checkout from the k3s node, runs `npm ci`
+and `npm run build` at startup, then starts the production server. The source
+directory must be writable by UID/GID 1000 because npm and Next.js write
+`node_modules/` and `.next/` there.
+
+### Prepare the k3s node
+
+On the node where the app should run, put a complete checkout (including
+`package.json`, `package-lock.json`, `src/`, and `data/`) at
+`/opt/andie-grande/catalog`. Ensure UID/GID 1000 can read and write it. For
+example, after syncing or cloning the checkout and copying its data:
+
+The repository ignores `catalog/data/`, so a normal clone will not include the
+artwork records or images. Copy/provision the production `data/` directory into
+the checkout on the node before starting the deployment.
+
+```bash
+sudo chown -R 1000:1000 /opt/andie-grande/catalog
+```
+
+The host path is node-local, not a shared Kubernetes volume. Find the node name
+and label that node so the pod is scheduled where the checkout exists:
+
+```bash
+kubectl get nodes
+kubectl label node <node-name> andie-catalog-storage=true
+```
+
+The path is set in `k8s/deployment.yaml`; change it if your checkout lives
+elsewhere. On a multi-node cluster, keep the label only on the node with the
+checkout, or ensure the same path and checkout are present on every labeled
+node. The pod is pinned with that label and runs one replica.
+
+### Deploy and access
+
+From the `catalog` directory:
+
+```bash
+kubectl apply -f k8s/deployment.yaml
+kubectl rollout status deployment/andie-catalog
+kubectl port-forward svc/andie-catalog 8080:80
+```
+
+Open **http://localhost:8080**. The Service is cluster-internal; ingress and
+TLS are intentionally not configured.
+
+### Update the checkout
+
+Update the checkout on the k3s node, then restart the deployment. The pod will
+reinstall dependencies and rebuild before it starts serving traffic:
+
+```bash
+kubectl rollout restart deployment/andie-catalog
+kubectl rollout status deployment/andie-catalog
+```
+
+This makes restarts and releases slower than using a prebuilt application
+image, and the pod needs registry access to pull the Node.js base image when it
+is not already cached on the node. The writable hostPath exposes the checkout
+to the application process, so use a dedicated deployment checkout rather than
+a developer's working tree. Back up `data/` on the node independently.
+
 ### Keep it running
 
 On **Windows**, use Task Scheduler or run as a service with [node-windows](https://github.com/coreybutler/node-windows), or simply leave the terminal open.
