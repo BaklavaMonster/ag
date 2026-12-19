@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: andie-catalog
+  namespace: ag-catalog
 spec:
   replicas: 1
   strategy:
@@ -76,16 +77,23 @@ spec:
           volumeMounts:
             - name: checkout
               mountPath: /workspace/catalog
+            - name: catalog-data
+              mountPath: /workspace/catalog/data
       volumes:
         - name: checkout
           hostPath:
             path: /opt/ag/catalog
+            type: Directory
+        - name: catalog-data
+          hostPath:
+            path: /mnt/documents/ag-data/data
             type: Directory
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: andie-catalog
+  namespace: ag-catalog
 spec:
   type: NodePort
   selector:
@@ -95,3 +103,40 @@ spec:
       port: 80
       targetPort: http
       nodePort: 30030
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: andie-catalog
+  namespace: ag-catalog
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: andie-grande.lopez-family.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: andie-catalog
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - andie-grande.lopez-family.org
+      secretName: andie-catalog-tls
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: andie-catalog-cert
+  namespace: ag-catalog
+spec:
+  dnsNames:
+    - andie-grande.lopez-family.org
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-production
+  secretName: andie-catalog-tls
