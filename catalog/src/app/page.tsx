@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { categoryLabel } from "../lib/types";
 import { home } from "../content/home";
 import { getArtwork } from "../lib/data";
+import { PUBLIC_CATEGORIES } from "../lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,6 @@ const prose = "max-w-[68ch] space-y-5 text-base lg:text-lg leading-relaxed text-
 
 export default function Home() {
   const hero = getArtwork(home.heroId);
-  const categories = home.categoryIds.map(getArtwork).filter((work) => !!work).filter((work) => work.images.length > 0);
   const { portrait, enquiries } = home;
 
   return (
@@ -56,22 +55,32 @@ export default function Home() {
         </section>
 
         <section className="space-y-8 text-center">
-          <h2 className={heading}>{home.exploreTitle}</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {categories.map((work) => (
-              <Link
-                key={work.category}
-                href={{ pathname: "/works", query: { category: work.category } }}
-                className="group"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <Image src={work.images[0]} alt={work.title} fill className="object-cover" />
-                </div>
-                <h3 className="mt-4 text-lg font-light text-neutral-800 group-hover:underline underline-offset-4">
-                  {categoryLabel(work.category)}
-                </h3>
-              </Link>
-            ))}
+          <h2 id="explore-work" className={heading}>{home.exploreTitle}</h2>
+          <div
+            role="region"
+            aria-labelledby="explore-work"
+            tabIndex={0}
+            className="grid grid-flow-col auto-cols-[calc((100%_-_2rem)/2.3)] gap-4 overflow-x-auto snap-x snap-mandatory sm:auto-cols-[calc((100%_-_3rem)/3.3)] lg:grid-cols-5 lg:gap-8"
+          >
+            {PUBLIC_CATEGORIES.map((category) => {
+              const work = getArtwork(home.categoryArtworkIds[category]);
+              return (
+                <Link
+                  key={category}
+                  href={{ pathname: "/works", query: { category } }}
+                  className="group min-w-0 snap-start last:snap-end focus-visible:outline-offset-[-2px]"
+                >
+                  <div className="relative aspect-square">
+                    {work?.images[0] && (
+                      <Image src={work.images[0]} alt={work.title} fill className="object-contain" />
+                    )}
+                  </div>
+                  <h3 className="mt-4 text-lg font-light text-neutral-800 group-hover:underline underline-offset-4">
+                    {category}
+                  </h3>
+                </Link>
+              );
+            })}
           </div>
           <Link href="/works" className={action}>{home.viewAll}</Link>
         </section>

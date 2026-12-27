@@ -1,3 +1,5 @@
+import type { PublicCategory } from "../lib/types";
+
 export const home = {
   artist: "Andie Grande",
   lifespan: "1953–2024",
@@ -15,7 +17,13 @@ export const home = {
   ],
   discover: "Discover the Artist",
   exploreTitle: "Explore the Work",
-  categoryIds: ["362", "255", "234", "380", "285", "224"],
+  categoryArtworkIds: {
+    "Fibre Art": "329",
+    Painting: "228",
+    Collage: "304",
+    Sculpture: "380",
+    "Sacred Art": "416",
+  } satisfies Record<PublicCategory, string>,
   viewAll: "View All Works",
   history: "View Exhibition History",
   exhibitionsTitle: "Exhibition Highlights",
