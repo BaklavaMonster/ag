@@ -33,3 +33,9 @@ img {
   transition-property: opacity, transform;
 }
 
+/* Ode to Matter: ignore the large JPEG's EXIF turn before matching the print orientation. */
+img[src="/pictures/small/lot-363.jpg"],
+img[src="/pictures/large/lot-363.jpg"] {
+  image-orientation: none;
+  transform: rotate(180deg);
+}
