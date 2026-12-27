@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import WorkFilterLink from "./WorkFilterLink";
 import { useSearchParams } from "next/navigation";
 import { Artwork, CATEGORY_MAP, resolveWorkFilter } from "../lib/types";
+import { categoryIntroductions, worksHeading, worksSubtitle } from "../content/works";
 import CategoryFilter from "./CategoryFilter";
 import SearchBar from "./SearchBar";
 import ArtworkCard from "./ArtworkCard";
@@ -15,6 +16,7 @@ interface GalleryProps {
 export default function Gallery({ artworks }: GalleryProps) {
   const params = useSearchParams();
   const category = resolveWorkFilter(params.get("category"));
+  const introduction = category === "All" ? null : categoryIntroductions[category];
   const availableOnly = params.get("available") === "1";
 
   const [search, setSearch] = useState("");
@@ -56,6 +58,20 @@ export default function Gallery({ artworks }: GalleryProps) {
 
   return (
     <div>
+      <header className={introduction ? "mb-8 max-w-[700px] text-left" : "mb-16 max-w-2xl"}>
+        <h2 className="text-3xl font-light tracking-tight text-neutral-800">
+          {worksHeading}
+        </h2>
+        <p className="mt-3 text-sm text-neutral-400 leading-relaxed">
+          {worksSubtitle}
+        </p>
+        {introduction && (
+          <p className="mt-3 text-base leading-relaxed text-neutral-600">
+            {introduction.introduction}
+          </p>
+        )}
+      </header>
+
       {/* Controls */}
       <div className="mb-10 flex flex-wrap items-center gap-3">
         <CategoryFilter selected={category} counts={counts} />
