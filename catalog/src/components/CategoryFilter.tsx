@@ -1,6 +1,6 @@
 "use client";
 
-import { Category, CATEGORIES } from "../lib/types";
+import { Category, CATEGORIES, categoryLabel } from "../lib/types";
 
 interface CategoryFilterProps {
   selected: Category;
@@ -21,6 +21,7 @@ export default function CategoryFilter({
         return (
           <button
             key={cat}
+            aria-pressed={isActive}
             onClick={() => onSelect(cat)}
             className={`
               px-4 py-2 text-xs tracking-widest uppercase border transition-all
@@ -31,7 +32,7 @@ export default function CategoryFilter({
               }
             `}
           >
-            {cat}
+            {categoryLabel(cat)}
             <span className="ml-1.5 text-[10px] opacity-60">{count}</span>
           </button>
         );

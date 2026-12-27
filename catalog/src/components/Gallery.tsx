@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Artwork, Category } from "../lib/types";
+import { useSearchParams } from "next/navigation";
+import { Artwork, Category, CATEGORIES } from "../lib/types";
 import CategoryFilter from "./CategoryFilter";
 import SearchBar from "./SearchBar";
 import ArtworkCard from "./ArtworkCard";
@@ -11,7 +12,16 @@ interface GalleryProps {
 }
 
 export default function Gallery({ artworks }: GalleryProps) {
-  const [category, setCategory] = useState<Category>("All");
+  const params = useSearchParams();
+  const category = CATEGORIES.find((value) => value === params.get("category")) ?? "All";
+
+  function setCategory(value: Category) {
+    const url = new URL(window.location.href);
+    if (value === "All") url.searchParams.delete("category");
+    else url.searchParams.set("category", value);
+    window.history.replaceState(null, "", url);
+  }
+
   const [search, setSearch] = useState("");
   const [availableOnly, setAvailableOnly] = useState(false);
 

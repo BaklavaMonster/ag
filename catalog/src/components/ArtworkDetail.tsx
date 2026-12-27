@@ -20,7 +20,7 @@ export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
     <div className="max-w-7xl mx-auto px-6 py-8">
       {/* Back link */}
       <Link
-        href="/"
+        href="/works"
         className="inline-flex items-center gap-2 text-xs tracking-widest uppercase text-neutral-400 hover:text-neutral-700 mb-8"
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

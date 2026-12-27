@@ -24,3 +24,7 @@ export const CATEGORIES: Category[] = [
   "Sculpture",
   "Drawing",
 ];
+
+export function categoryLabel(category: Category) {
+  return category === "Fiber Art" ? "Fibre Art" : category;
+}
