@@ -1,24 +1,137 @@
-import { getArtworks } from "../lib/data";
-import Gallery from "../components/Gallery";
+import Image from "next/image";
+import Link from "next/link";
+import { categoryLabel } from "../lib/types";
+import { home } from "../content/home";
+import { getArtwork } from "../lib/data";
 
 export const dynamic = "force-dynamic";
 
+const heading = "text-3xl lg:text-4xl font-light tracking-tight text-neutral-800";
+const action = "inline-block text-xs uppercase tracking-widest text-neutral-700 border-b border-neutral-300 pb-1 hover:border-neutral-900 hover:text-neutral-900";
+const prose = "max-w-[68ch] space-y-5 text-base lg:text-lg leading-relaxed text-neutral-600";
+
 export default function Home() {
-  const artworks = getArtworks();
+  const hero = getArtwork(home.heroId);
+  const categories = home.categoryIds.map(getArtwork).filter((work) => !!work).filter((work) => work.images.length > 0);
+  const { portrait, enquiries } = home;
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-12">
-      {/* Hero */}
-      <div className="mb-16 max-w-2xl">
-        <h2 className="text-3xl font-light tracking-tight text-neutral-800 mb-3">
-          Andie Grande
-        </h2>
-        <p className="text-sm text-neutral-400 leading-relaxed">
-          1953 – 2024 &nbsp;·&nbsp; Fiber art, painting, sculpture
-        </p>
+    <div id="homepage">
+      {hero?.largeImages[0] && (
+        <Link
+          href={`/artwork/${hero.id}`}
+          className="relative block h-[clamp(220px,60vw,320px)] overflow-hidden lg:h-[clamp(350px,29vw,450px)]"
+        >
+          <Image
+            src={hero.largeImages[0]}
+            alt={`Detail of ${hero.title}${hero.year ? `, ${hero.year}` : ""}`}
+            fill
+            loading="eager"
+            className="scale-[1.12] object-cover object-[48%_40%] md:object-[50%_38%]"
+          />
+        </Link>
+      )}
+
+      <div className="max-w-[1440px] mx-auto px-6 pt-10 pb-16 lg:pb-24 space-y-16 lg:space-y-24">
+        <section className="text-center">
+          <h2 className="text-[clamp(2.5rem,5vw,4rem)] leading-tight font-light tracking-tight text-neutral-800">
+            {home.artist}
+          </h2>
+          <p className="mt-1 text-base lg:text-lg text-neutral-500">{home.lifespan}</p>
+          <p className="max-w-xl mx-auto mt-3 text-base lg:text-lg leading-relaxed text-neutral-600">
+            {home.tagline}
+          </p>
+        </section>
+
+        <section className="grid md:grid-cols-[2fr_3fr] items-center gap-8 lg:gap-20 max-w-6xl mx-auto">
+          <figure>
+            <Image src={portrait.src} alt={portrait.alt} width={820} height={956} className="w-full h-auto" />
+            <figcaption className="mt-2 text-xs text-neutral-500">{portrait.credit}</figcaption>
+          </figure>
+          <div className={prose}>
+            <h2 className={heading}>{home.introductionTitle}</h2>
+            {home.introduction.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <Link href="/about" className={action}>{home.discover}</Link>
+          </div>
+        </section>
+
+        <section className="space-y-8 text-center">
+          <h2 className={heading}>{home.exploreTitle}</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {categories.map((work) => (
+              <Link
+                key={work.category}
+                href={{ pathname: "/works", query: { category: work.category } }}
+                className="group"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <Image src={work.images[0]} alt={work.title} fill className="object-cover" />
+                </div>
+                <h3 className="mt-4 text-lg font-light text-neutral-800 group-hover:underline underline-offset-4">
+                  {categoryLabel(work.category)}
+                </h3>
+              </Link>
+            ))}
+          </div>
+          <Link href="/works" className={action}>{home.viewAll}</Link>
+        </section>
+
+        <section className="border-t border-neutral-100 pt-12 grid gap-8 lg:grid-cols-3">
+          <h2 className={heading}>{home.exhibitionsTitle}</h2>
+          <div className={`${prose} lg:col-span-2`}>
+            <ol className="space-y-6">
+              {home.exhibitions.map(({ year, title, venue, location }) => (
+                <li key={year} className="flex gap-5 sm:gap-10">
+                  <span className="text-neutral-500 tabular-nums">{year}</span>
+                  <div>
+                    <p className="text-neutral-800">{title}</p>
+                    <p className="text-sm mt-1">{venue}, {location}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p>{home.collection}</p>
+            <Link href="/about#exhibitions" className={action}>{home.history}</Link>
+          </div>
+        </section>
       </div>
 
-      <Gallery artworks={artworks} />
+      <section className="bg-[#f8f7f3] px-6 py-16 text-center">
+        <div className={`${prose} mx-auto`}>
+          <h2 className={heading}>{enquiries.title}</h2>
+          <p>{enquiries.text}</p>
+          <button type="button" popoverTarget="estate-contact" className={`${action} cursor-pointer`}>
+            {enquiries.label}
+          </button>
+          <div
+            id="estate-contact"
+            popover="auto"
+            role="dialog"
+            aria-labelledby="contact-title"
+            className="text-sm fixed inset-0 m-auto w-80 max-w-[90vw] border border-neutral-200 bg-white p-6 text-neutral-700 text-left backdrop:bg-black/15"
+          >
+            <button
+              type="button"
+              popoverTarget="estate-contact"
+              popoverTargetAction="hide"
+              aria-label="Close"
+              className="absolute right-1 top-1 size-11 cursor-pointer text-xl text-neutral-500 hover:text-neutral-900"
+            >
+              ×
+            </button>
+            <h3 id="contact-title" className="pr-6 text-lg font-light">{enquiries.label}</h3>
+            <address className="mt-4 not-italic">
+              <p>{enquiries.name}</p>
+              <a href={`tel:${enquiries.phone}`} className="block w-fit py-2 underline underline-offset-4">
+                {enquiries.phone}
+              </a>
+              <a href={`mailto:${enquiries.email}`} className="block w-fit py-2 underline underline-offset-4">
+                {enquiries.email}
+              </a>
+            </address>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

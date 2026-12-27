@@ -85,7 +85,8 @@ export default function AboutPage() {
               return (
                 <h3
                   key={i}
-                  className="text-xs tracking-widest uppercase text-neutral-400 mb-4"
+                  id={b.text === "Selected Exhibitions & Publications" ? "exhibitions" : undefined}
+                  className="scroll-mt-28 text-xs tracking-widest uppercase text-neutral-400 mb-4"
                 >
                   {b.text}
                 </h3>
