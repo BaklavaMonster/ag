@@ -32,25 +32,32 @@ export default function Home() {
       )}
 
       <div className="max-w-[1440px] mx-auto px-6 pt-10 pb-16 lg:pb-24 space-y-16 lg:space-y-24">
-        <section className="text-center">
+        <section className="text-center first:mb-10 lg:first:mb-12">
           <h2 className="text-[clamp(2.5rem,5vw,4rem)] leading-tight font-light tracking-tight text-neutral-800">
             {home.artist}
           </h2>
-          <p className="mt-1 text-base lg:text-lg text-neutral-500">{home.lifespan}</p>
+          <p className="mt-1 text-base lg:text-lg font-bold text-neutral-500">{home.lifespan}</p>
           <p className="max-w-xl mx-auto mt-3 text-base lg:text-lg leading-relaxed text-neutral-600">
             {home.tagline}
           </p>
         </section>
 
-        <section className="grid md:grid-cols-[2fr_3fr] items-center gap-8 lg:gap-20 max-w-6xl mx-auto">
-          <figure>
+        <section className="grid max-w-6xl mx-auto gap-y-5 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-2 xl:gap-x-16">
+          <figure className="mx-auto max-w-md lg:contents">
             <Image src={portrait.src} alt={portrait.alt} width={820} height={956} className="w-full h-auto" />
-            <figcaption className="mt-2 text-xs text-neutral-500">{portrait.credit}</figcaption>
+            <figcaption className="mt-2 text-xs text-neutral-500 lg:mt-0 lg:row-start-2">{portrait.credit}</figcaption>
           </figure>
-          <div className={prose}>
-            <h2 className={heading}>{home.introductionTitle}</h2>
+          <div className="flex flex-col items-start gap-3 text-base text-neutral-600 xl:gap-4 xl:text-lg">
             {home.introduction.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            <Link href="/about" className={action}>{home.discover}</Link>
+            <figure className="border-l border-neutral-300 pl-5">
+              <blockquote className="text-pretty text-lg font-light italic leading-relaxed text-neutral-800 lg:text-xl">
+                {home.quote.text}
+              </blockquote>
+              <figcaption className="mt-2 text-sm text-neutral-600">
+                {home.quote.attribution}
+              </figcaption>
+            </figure>
+            <Link href="/about" className={`${action} mt-auto`}>{home.discover}</Link>
           </div>
         </section>
 
@@ -85,22 +92,37 @@ export default function Home() {
           <Link href="/works" className={action}>{home.viewAll}</Link>
         </section>
 
-        <section className="border-t border-neutral-100 pt-12 grid gap-8 lg:grid-cols-3">
-          <h2 className={heading}>{home.exhibitionsTitle}</h2>
-          <div className={`${prose} lg:col-span-2`}>
-            <ol className="space-y-6">
+        <section aria-labelledby="exhibitions" className="grid gap-5 border-t border-neutral-200 pt-8 lg:grid-cols-3 lg:gap-8">
+          <h2 id="exhibitions" className={heading}>{home.exhibitionsTitle}</h2>
+          <div className="max-w-[68ch] text-neutral-600 lg:col-span-2 lg:text-lg">
+            <ol className="divide-y divide-neutral-100">
               {home.exhibitions.map(({ year, title, venue, location }) => (
-                <li key={year} className="flex gap-5 sm:gap-10">
-                  <span className="text-neutral-500 tabular-nums">{year}</span>
+                <li key={year} className="grid grid-cols-[5.25rem_1fr] items-start gap-3 py-3 first:pt-0 sm:grid-cols-[7rem_1fr] sm:gap-6">
+                  <span className="whitespace-nowrap text-sm leading-6 tabular-nums text-neutral-500 sm:text-base">{year}</span>
                   <div>
                     <p className="text-neutral-800">{title}</p>
-                    <p className="text-sm mt-1">{venue}, {location}</p>
+                    <p className="mt-0.5 text-sm leading-relaxed">
+                      {venue && `${venue} — `}{location}
+                    </p>
                   </div>
                 </li>
               ))}
             </ol>
-            <p>{home.collection}</p>
-            <Link href="/about#exhibitions" className={action}>{home.history}</Link>
+            <Link href={home.history.href} className={`${action} mt-3`}>{home.history.label}</Link>
+
+            <h3 className="mt-6 border-t border-neutral-200 pt-5 text-xl font-light text-neutral-800">
+              {home.collectionsTitle}
+            </h3>
+            <ul className="mt-2">
+              {home.collections.map(({ name, artwork, creationYear, sourceUrl }) => (
+                <li key={sourceUrl}>
+                  <a href={sourceUrl} className="text-neutral-800 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900">
+                    {name}
+                  </a>
+                  <p className="mt-1 text-sm"><cite>{artwork}</cite>, {creationYear}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </div>
