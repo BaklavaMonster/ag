@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Artwork } from "../lib/types";
 import ShareButton from "./ShareButton";
 import Lightbox from "./Lightbox";
@@ -13,7 +13,7 @@ interface ArtworkDetailProps {
 
 export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
   const [selectedImage, setSelectedImage] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const lightboxId = useId();
   const hasImages = artwork.images.length > 0;
 
   return (
@@ -37,7 +37,7 @@ export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
             {hasImages ? (
               <button
                 type="button"
-                onClick={() => setLightboxOpen(true)}
+                popoverTarget={lightboxId}
                 aria-label="View large image"
                 className="absolute inset-0 w-full h-full cursor-zoom-in"
               >
@@ -191,13 +191,13 @@ export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
         </div>
       </div>
 
-      {lightboxOpen && hasImages && (
+      {hasImages && (
         <Lightbox
+          id={lightboxId}
           images={artwork.largeImages}
           index={selectedImage}
           alt={artwork.title}
           onIndexChange={setSelectedImage}
-          onClose={() => setLightboxOpen(false)}
         />
       )}
     </div>
