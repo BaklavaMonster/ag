@@ -1,0 +1,139 @@
+/* Keep the overview layout with its route, including on navigation from a cached page. */
+.overview {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 42px 24px 64px;
+}
+
+.overview h2, .history h1 {
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+
+.history {
+  position: relative;
+}
+
+.history h2, .history h1 {
+  margin: 0 7.5rem 21px 0;
+}
+
+.archive > summary {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  gap: 12px;
+  font-size: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.archive > summary::-webkit-details-marker {
+  display: none;
+}
+
+.archive[open] {
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+/* Multi-year publication dates can wrap within the date column. */
+.archive ol > li > span {
+  white-space: normal;
+}
+
+.archive[open] + .highlights,
+.archive[open] .expand,
+.archive:not([open]) .collapse {
+  display: none;
+}
+
+.highlights li {
+  display: grid;
+  grid-template-columns: 8% minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 12px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.highlights li > span:first-of-type {
+  padding-right: 16px;
+}
+
+.highlights time,
+.detail {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-neutral-600);
+}
+
+@media (max-width: 860px) {
+  .highlights li {
+    grid-template-columns: 66px minmax(0, 1fr);
+    row-gap: 2px;
+    padding-block: 10px;
+  }
+
+  .highlights li > span:first-of-type {
+    padding-right: 0;
+  }
+
+  .detail {
+    grid-column: 2;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 680px) {
+  .overview {
+    padding: 28px 20px 42px;
+  }
+
+  .overview h2, .history h1 {
+    font-size: 25px;
+  }
+
+  .history h2, .history h1 {
+    margin: 0 7rem 16px 0;
+  }
+
+  .archive > summary {
+    min-height: 32px;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .highlights li {
+    grid-template-columns: 53px minmax(0, 1fr);
+    font-size: 15px;
+    line-height: 1.42;
+  }
+
+  .highlights time {
+    font-size: 13px;
+  }
+
+  .highlights li > span:first-of-type {
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 365px) {
+  .history h2, .history h1 {
+    margin-right: 6rem;
+    font-size: 22px;
+  }
+
+  .archive > summary {
+    font-size: 12px;
+  }
+
+  .highlights li {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+}

@@ -1,7 +1,5 @@
 import type { PublicCategory } from "../lib/types";
-
-const auctionCatalogue =
-  "https://www.gazette-drouot.com/ventes-aux-encheres/156873-vente-max-agostini--2f-atelier-andie-grande--3a-art-contemporain";
+import { auctionCatalogue, exhibitionHighlights } from "./archive";
 
 export const home = {
   artist: "Andie Grande",
@@ -9,8 +7,19 @@ export const home = {
   tagline: "Exploring the beauty and transformation of matter through fibre art, painting and sculpture.",
   heroId: "363",
   portrait: {
+    filename: "about me page.jpg",
+    src: "/home-portrait",
+    alt: "Andie Grande weaving with natural twine and red netting",
+    width: 2168,
+    // The last 432 rows of the JPEG are blank white margin.
+    height: 2848,
+    credit: null,
+  },
+  fallbackPortrait: {
     src: "/images/andie-grande.jpg",
     alt: "Andie Grande working behind a grid of coloured fibres",
+    width: 820,
+    height: 956,
     credit: "Photograph by Laure Laisné",
   },
   introduction: [
@@ -23,7 +32,7 @@ export const home = {
     text: "My inspiration stems from the desire to rescue these materials from oblivion, from the narrow, purely useful viewpoint.",
     attribution: "— Andie Grande",
   },
-  discover: "Discover the Artist",
+  discover: "Biography",
   exploreTitle: "Explore the Work",
   categoryArtworkIds: {
     "Fibre Art": "329",
@@ -35,34 +44,7 @@ export const home = {
   viewAll: "View All Works",
   exhibitionsTitle: "Selected Exhibitions & Collections",
   exhibitions: [
-    {
-      year: "2023",
-      title: "Threadwork: Women Redefining Fabric Art",
-      venue: "Saatchi Art",
-      location: "International online group exhibition",
-      sourceUrl: "https://interiordesign.net/designwire/threadwork-women-fiber-artists-saatchi-art-exhibition-design/",
-    },
-    {
-      year: "2021",
-      title: "Déconfilement",
-      venue: "The Fibery Gallery",
-      location: "Paris, France",
-      sourceUrl: auctionCatalogue,
-    },
-    {
-      year: "2020",
-      title: "Recyclage / Surcyclage",
-      venue: "Fondation Villa Datris",
-      location: "L’Isle-sur-la-Sorgue, France",
-      sourceUrl: "https://avignon-arts-contemporains.com/recyclage-surcyclage/",
-    },
-    {
-      year: "2019",
-      title: "Rudis Materia",
-      venue: "The Fibery Gallery",
-      location: "Paris, France",
-      sourceUrl: "https://textile-art-revue.fr/index.php/expositions/archives-expositions/expositions-ayant-eues-lieu-en-2019/10-fini/1359-rudis-materia.html",
-    },
+    ...exhibitionHighlights,
     {
       year: "2000",
       title: "Solo Exhibition",
@@ -72,8 +54,8 @@ export const home = {
     },
   ],
   history: {
-    label: "View Full Exhibition History",
-    href: "/about#exhibitions",
+    label: "View Exhibitions",
+    href: "/exhibitions",
   },
   collectionsTitle: "Collections",
   collections: [

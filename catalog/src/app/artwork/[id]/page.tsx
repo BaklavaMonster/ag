@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getArtwork } from "../../../lib/data";
+import { home } from "../../../content/home";
 import ArtworkDetail from "../../../components/ArtworkDetail";
 import type { Metadata } from "next";
 
@@ -33,5 +34,8 @@ export default async function ArtworkPage({ params }: Props) {
     notFound();
   }
 
-  return <ArtworkDetail artwork={artwork} />;
+  const subject = `Enquiry — ${home.artist}, ${artwork.title} AG-${artwork.id}`;
+  const enquiryHref = `mailto:${home.enquiries.email}?subject=${encodeURIComponent(subject)}`;
+
+  return <ArtworkDetail artwork={artwork} enquiryHref={enquiryHref} />;
 }

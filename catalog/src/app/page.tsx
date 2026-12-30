@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { home } from "../content/home";
-import { getArtwork } from "../lib/data";
+import { getArtwork, getPortraitPath } from "../lib/data";
 import { PUBLIC_CATEGORIES } from "../lib/types";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,8 @@ const prose = "max-w-[68ch] space-y-5 text-base lg:text-lg leading-relaxed text-
 
 export default function Home() {
   const hero = getArtwork(home.heroId);
-  const { portrait, enquiries } = home;
+  const { enquiries } = home;
+  const portrait = getPortraitPath(home.portrait.filename) ? home.portrait : home.fallbackPortrait;
 
   return (
     <div id="homepage">
@@ -42,10 +43,19 @@ export default function Home() {
           </p>
         </section>
 
-        <section className="grid max-w-6xl mx-auto gap-y-5 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-2 xl:gap-x-16">
-          <figure className="mx-auto max-w-md lg:contents">
-            <Image src={portrait.src} alt={portrait.alt} width={820} height={956} className="w-full h-auto" />
-            <figcaption className="mt-2 text-xs text-neutral-500 lg:mt-0 lg:row-start-2">{portrait.credit}</figcaption>
+        <section className="grid max-w-6xl mx-auto gap-y-5 lg:grid-cols-[9fr_11fr] lg:gap-x-8 lg:gap-y-2 xl:gap-x-16">
+          <figure className="mx-auto w-[90%] max-w-[25rem] lg:contents">
+            <Image
+              src={portrait.src}
+              alt={portrait.alt}
+              width={portrait.width}
+              height={portrait.height}
+              style={{ aspectRatio: `${portrait.width} / ${portrait.height}` }}
+              className="w-full h-auto object-cover object-top lg:self-end"
+            />
+            {portrait.credit && (
+              <figcaption className="mt-2 text-xs text-neutral-500 lg:mt-0 lg:row-start-2">{portrait.credit}</figcaption>
+            )}
           </figure>
           <div className="flex flex-col items-start gap-3 text-base text-neutral-600 xl:gap-4 xl:text-lg">
             {home.introduction.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { archiveLinks } from "../content/archive";
+import { archiveLinks, documents } from "../content/archive";
 import Header from "../components/Header";
 
 const inter = Inter({
@@ -26,11 +27,15 @@ export default function RootLayout({
         <Header />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-neutral-100 py-8 text-center text-xs text-neutral-400 tracking-wide">
-          <div className="mb-4 flex justify-center gap-6 text-neutral-600">
+          <nav aria-label="Footer" className="mx-auto mb-4 grid max-w-xs grid-cols-2 justify-items-center gap-x-3 gap-y-4 px-4 text-neutral-600 sm:flex sm:max-w-none sm:justify-center sm:gap-x-6">
+            {documents.map(({ label, href }) => (
+              <a key={href} href={href} download className="hover:underline">{label}</a>
+            ))}
             {archiveLinks.map(({ label, href }) => (
               <a key={label} href={href} className="hover:underline">{label}</a>
             ))}
-          </div>
+            <Link href="/contact" className="hover:underline">Contact</Link>
+          </nav>
           © Andie Grande Estate. All rights reserved.
         </footer>
       </body>

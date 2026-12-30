@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { studioPortrait } from "../content/artist";
 import { Artwork, Category } from "./types";
 
 const VALID_CATEGORIES: Category[] = [
@@ -11,7 +12,7 @@ const VALID_CATEGORIES: Category[] = [
   "Drawing",
 ];
 
-// Holds about.md, cards/ and pictures/{small,large}; mount a volume here in Kubernetes.
+// Holds editorial Markdown, cards/ and pictures/{small,large}; mount a volume here in Kubernetes.
 export function getDataDir(): string {
   return (
     process.env.DATA_DIR ||
@@ -19,9 +20,21 @@ export function getDataDir(): string {
   );
 }
 
-export function getAboutMarkdown(): string {
-  const file = path.join(getDataDir(), "about.md");
+export type EditorialPageName = "artist" | "exhibitions" | "press";
+export type ExhibitionProject = "5-forget-me-not" | "anatomy-of-a-bottle" | "table-water" | "the-liturgy";
+
+export function getPageMarkdown(name: EditorialPageName | ExhibitionProject): string {
+  const file = path.join(getDataDir(), `${name}.md`);
   return fs.existsSync(file) ? fs.readFileSync(file, "utf-8") : "";
+}
+
+export function getPortraitPath(filename: string): string | null {
+  const file = path.join(getDataDir(), filename);
+  return fs.existsSync(file) ? file : null;
+}
+
+export function getStudioPortraitPath(): string | null {
+  return getPortraitPath(studioPortrait.filename);
 }
 
 function parseCardFile(filePath: string): Artwork | null {

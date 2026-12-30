@@ -9,9 +9,10 @@ import Lightbox from "./Lightbox";
 
 interface ArtworkDetailProps {
   artwork: Artwork;
+  enquiryHref: string;
 }
 
-export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
+export default function ArtworkDetail({ artwork, enquiryHref }: ArtworkDetailProps) {
   const [selectedImage, setSelectedImage] = useState(0);
   const lightboxId = useId();
   const hasImages = artwork.images.length > 0;
@@ -26,7 +27,7 @@ export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 19l-7-7 7-7" />
         </svg>
-        Back to catalog
+        Back to Works
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
@@ -152,6 +153,12 @@ export default function ArtworkDetail({ artwork }: ArtworkDetailProps) {
               <p className={`text-sm font-medium ${artwork.availability ? "text-green-700" : "text-neutral-400"}`}>
                 {artwork.availability ? "Available" : "Not available"}
               </p>
+              <a
+                href={enquiryHref}
+                className="mt-3 inline-block text-sm text-neutral-800 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900"
+              >
+                Enquire about this work <span aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
 
